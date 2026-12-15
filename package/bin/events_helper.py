@@ -8,7 +8,15 @@ from solnlib.modular_input import checkpointer
 from solnlib.splunk_rest_client import SplunkRestClient
 from splunklib import modularinput as smi
 
-from shadowtrackr_common import ADDON_NAME, AUTH_HINT, CHECKPOINT_COLLECTION, build_client, logger_for_input, to_int
+from shadowtrackr_common import (
+    ADDON_NAME,
+    AUTH_HINT,
+    CHECKPOINT_COLLECTION,
+    build_client,
+    logger_for_input,
+    should_run_on_this_node,
+    to_int,
+)
 from shadowtrackr_lib import event_types
 from shadowtrackr_lib.client import APIError, AuthError, ShadowTrackrError
 from shadowtrackr_lib.events import EventCollector
@@ -59,6 +67,10 @@ def stream_events(inputs: smi.InputDefinition, event_writer: smi.EventWriter):
             )
             logger.setLevel(log_level)
             log.modular_input_start(logger, normalized_input_name)
+
+            if not should_run_on_this_node(session_key, logger):
+                log.modular_input_end(logger, normalized_input_name)
+                continue
 
             account_name = input_item.get("account")
             index = input_item.get("index")

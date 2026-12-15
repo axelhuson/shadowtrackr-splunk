@@ -4,10 +4,12 @@ import logging
 
 import import_declare_test  # noqa: F401  (adds lib/ to sys.path)
 from solnlib import conf_manager, log
+from solnlib.server_info import ServerInfo
 from urllib.parse import urlsplit
 
 from splunklib.client import Service
 
+from shadowtrackr_lib import shc
 from shadowtrackr_lib.client import ShadowTrackrClient, build_proxy_url
 
 ADDON_NAME = "shadowtrackr"
@@ -22,6 +24,25 @@ AUTH_HINT = ("Check that the key is correct and has not expired or been revoked,
 
 def logger_for_input(input_name: str) -> logging.Logger:
     return log.Logs().get_logger(f"{ADDON_NAME.lower()}_{input_name}")
+
+
+def should_run_on_this_node(session_key: str, logger: logging.Logger) -> bool:
+    """On a search head cluster, only the captain runs the scheduled inputs (see shadowtrackr_lib/shc.py).
+
+    When the node's cluster role cannot be determined the run is skipped, not
+    run: on a cluster the captain still covers the input, and running blind
+    would index every event once per member. Standalone, the next scheduled
+    run retries.
+    """
+    try:
+        roles = ServerInfo(session_key).to_dict()["server_roles"]
+    except Exception as e:
+        logger.warning("Cannot determine this node's cluster role (%s: %s): skipping this run.",
+                       e.__class__.__name__, e)
+        return False
+    run, reason = shc.should_run(roles)
+    logger.log(logging.DEBUG if run else logging.INFO, reason)
+    return run
 
 
 def _conf(session_key: str, conf_name: str):

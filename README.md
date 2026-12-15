@@ -27,6 +27,19 @@ instances that receive the HEC webhook (heavy forwarders or indexers), so the
 `shadowtrackr:alert` events are parsed correctly. On Splunk Cloud, install it on
 the search head; the webhook goes to your stack's HEC endpoint.
 
+On a **search head cluster**, install the app with the deployer
+(`$SPLUNK_HOME/etc/shcluster/apps/shadowtrackr`, then `splunk apply
+shcluster-bundle`), like any app. The account you add in step 3 replicates to
+every member by itself (the app marks its configuration for replication, and
+Splunk replicates the encrypted key). Define the inputs of steps 4 and 5 in the
+deployer copy rather than in Splunk Web — put the stanzas in the staged app's
+`local/inputs.conf` — so every member has them. The inputs are cluster aware:
+each member runs the script, only the current **captain** collects, and the
+other members log "not the captain: nothing to do" and stop. Because the
+checkpoints and the inventory live in the replicated KV Store, a captain
+change just means the next run, on the new captain, continues where the
+previous one stopped.
+
 ### 2. Create the index
 
 Create an event index named `shadowtrackr` (Settings > Indexes). If you use

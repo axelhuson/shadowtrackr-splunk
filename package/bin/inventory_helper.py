@@ -7,7 +7,15 @@ from solnlib.modular_input import checkpointer
 from solnlib.splunk_rest_client import SplunkRestClient
 from splunklib import modularinput as smi
 
-from shadowtrackr_common import ADDON_NAME, AUTH_HINT, CHECKPOINT_COLLECTION, build_client, logger_for_input, to_int
+from shadowtrackr_common import (
+    ADDON_NAME,
+    AUTH_HINT,
+    CHECKPOINT_COLLECTION,
+    build_client,
+    logger_for_input,
+    should_run_on_this_node,
+    to_int,
+)
 from shadowtrackr_lib.client import AuthError, ShadowTrackrError
 from shadowtrackr_lib.inventory import InventoryCollector, KVStore, validate_interval
 from shadowtrackr_lib.inventory_types import DEFAULT_TYPES, TYPES
@@ -73,6 +81,11 @@ def stream_events(inputs: smi.InputDefinition, event_writer: smi.EventWriter):
                 )
             )
             log.modular_input_start(logger, normalized_input_name)
+
+            if not should_run_on_this_node(session_key, logger):
+                log.modular_input_end(logger, normalized_input_name)
+                continue
+
             account_name = input_item.get("account")
             index = input_item.get("index")
             ckpt = checkpointer.KVStoreCheckpointer(CHECKPOINT_COLLECTION, session_key, ADDON_NAME)
