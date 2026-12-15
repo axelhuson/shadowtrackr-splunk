@@ -36,6 +36,17 @@ Setup
 
 Release notes
 -------------
+1.2.1
+- Search head cluster support: the events and inventory inputs now run on the
+  cluster captain only (the other members skip and log that the captain covers
+  the input), so one configured input no longer polls once per member. The
+  checkpoints and the inventory live in the replicated KV Store, so a captain
+  change continues where the previous captain stopped.
+- Inputs created in Splunk Web replicate to every cluster member
+  (conf_replication_include.inputs, as Enterprise Security clusters already do).
+- run_only_one is pinned to false on both inputs; the in-script captain check
+  decides instead.
+
 1.2.0
 - Every CVE now has its ShadowTrackr score, and CVSS scores keep their
   decimal (needs the ShadowTrackr API update of November 2026).
