@@ -31,9 +31,12 @@ On a **search head cluster**, install the app with the deployer
 (`$SPLUNK_HOME/etc/shcluster/apps/shadowtrackr`, then `splunk apply
 shcluster-bundle`), like any app. The account you add in step 3 replicates to
 every member by itself (the app marks its configuration for replication, and
-Splunk replicates the encrypted key). Define the inputs of steps 4 and 5 in the
-deployer copy rather than in Splunk Web — put the stanzas in the staged app's
-`local/inputs.conf` — so every member has them. The inputs are cluster aware:
+Splunk replicates the encrypted key). The inputs of steps 4 and 5 can be
+created in Splunk Web on any member: the app also marks `inputs.conf` for
+replication (Enterprise Security clusters already replicate it), so they reach
+every member by themselves. If you prefer configuration as code, put the
+stanzas in the deployer copy's `local/inputs.conf` instead; either way every
+member ends up with the same inputs. The inputs are cluster aware:
 each member runs the script, only the current **captain** collects, and the
 other members log "not the captain: nothing to do" and stop. Because the
 checkpoints and the inventory live in the replicated KV Store, a captain
