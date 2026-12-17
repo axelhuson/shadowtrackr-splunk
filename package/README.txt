@@ -36,6 +36,13 @@ Setup
 
 Release notes
 -------------
+1.2.2
+- The app's own log files (shadowtrackr_<name>.log) are now indexed as whole
+  events under one stable sourcetype, shadowtrackr:log: an exception traceback
+  is one event instead of one event per line, on search head cluster members
+  too. The "Input errors" health check shows the exception line again instead
+  of an empty error.
+
 1.2.1
 - Search head cluster support: the events and inventory inputs now run on the
   cluster captain only (the other members skip and log that the captain covers
