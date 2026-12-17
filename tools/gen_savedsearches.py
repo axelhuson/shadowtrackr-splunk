@@ -383,7 +383,10 @@ HEALTH = [
                        "Store). Needs access to index=_internal.",
         "search": "index=_internal source=*shadowtrackr_*.log* log_level=ERROR"
                   # The message, or the last line of the traceback, which has the reason.
-                  " | eval error=trim(replace(mvindex(split(_raw, urldecode(\"%0A\")), -1), \"^.*?\\| \", \"\"))"
+                  # Last NON-BLANK line: exception records end in blank lines (log_exception
+                  # pads with newlines, and idle-flushed tail events keep them in _raw).
+                  " | eval raw_lines=split(_raw, urldecode(\"%0A\")),"
+                  " error=trim(replace(mvindex(mvfilter(match(raw_lines, \"\\\\S\")), -1), \"^.*?\\| \", \"\"))"
                   " | stats count latest(_time) as last_error latest(error) as error by source"
                   " | eval last_error=strftime(last_error, \"%F %T %Z\")"
                   " | table source count last_error error",
